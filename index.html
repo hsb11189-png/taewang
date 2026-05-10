@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太王상단 통합 관리 시스템</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --sidebar-w: 240px; --primary: #3498db; --dark: #1e293b; --bg: #f4f7f9; }
+        body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* 사이드바 */
+        .sidebar { width: var(--sidebar-w); background: var(--dark); color: white; display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 30px 20px; font-size: 1.2rem; font-weight: bold; background: #0f172a; text-align: center; }
+        .menu-group { padding: 20px 0; border-bottom: 1px solid #334155; }
+        .group-label { padding: 0 20px 10px; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+        .menu-item { padding: 12px 25px; cursor: pointer; color: #94a3b8; transition: 0.3s; display: flex; align-items: center; font-size: 14px; }
+        .menu-item:hover, .menu-item.active { background: #334155; color: white; border-left: 4px solid var(--primary); }
+
+        /* 메인 컨텐츠 */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-bar { height: 60px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 25px; font-weight: bold; font-size: 1.1rem; }
+        .content { flex: 1; padding: 25px; overflow-y: auto; }
+
+        /* 카드 & 테이블 스타일 */
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f8fafc; padding: 12px; border-bottom: 2px solid #edf2f7; text-align: center; color: #64748b; }
+        td { padding: 12px; border-bottom: 1px solid #edf2f7; text-align: center; }
+
+        /* 게시판 형태 (공지/진로/잡담) */
+        .post-item { border-bottom: 1px solid #eee; padding: 15px 5px; }
+        .post-meta { font-size: 12px; color: #94a3b8; margin-bottom: 5px; }
+        .post-title { font-weight: bold; font-size: 15px; margin-bottom: 8px; color: var(--dark); }
+        .post-answer { background: #f0fdf4; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; color: #166534; border-left: 3px solid #22c55e; }
+
+        /* 버튼 */
+        .btn { border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .btn-primary { background: var(--primary); color: white; }
+
+        /* 로딩 창 */
+        #loader { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); font-weight:bold; color:var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">太王상단 HUB</div>
+        
+        <div class="menu-group">
+            <div class="group-label">메인 관리</div>
+            <div class="menu-item" onclick="showSection('notice')">📢 공지사항</div>
+            <div class="menu-item active" onclick="showSection('party')">⚔️ 나타 파티관리</div>
+            <div class="menu-item" onclick="showSection('member')">👥 상단원 명단</div>
+        </div>
+
+        <div class="menu-group">
+            <div class="group-label">커뮤니티</div>
+            <div class="menu-item" onclick="showSection('consult')">🎓 진로상담 (스펙)</div>
+            <div class="menu-item" onclick="showSection('chat')">💬 일상잡담</div>
+        </div>
+
+        <div class="menu-group">
+            <div class="group-label">자료실</div>
+            <div class="menu-item" onclick="showSection('ojt')">📜 나타 OJT</div>
+            <div class="menu-item" onclick="showSection('archive')">⭐ 자료실</div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="top-bar" id="current-menu">⚔️ 나타 파티관리</div>
+        <div class="content" id="main-content">
+            </div>
+    </div>
+
+    <div id="loader">데이터 로딩 중...</div>
+
+    <script>
+        // 메뉴 클릭 시 섹션 전환
+        function showSection(sectionId) {
+            const content = document.getElementById('main-content');
+            const menuTitle = document.getElementById('current-menu');
+            
+            // 사이드바 활성화 표시
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (sectionId === 'party') {
+                menuTitle.innerText = "⚔️ 나타 파티관리";
+                content.innerHTML = `
+                    <div class="card">
+                        <div style="display:flex; gap:10px; margin-bottom:20px;">
+                            <input type="text" placeholder="파티장" style="padding:10px; flex:1; border:1px solid #ddd; border-radius:8px;">
+                            <input type="text" placeholder="시간" style="padding:10px; flex:1; border:1px solid #ddd; border-radius:8px;">
+                            <button class="btn btn-primary">파티 생성</button>
+                        </div>
+                        <table>
+                            <thead><tr><th>파티장</th><th>시간</th><th>참여인원</th><th>관리</th></tr></thead>
+                            <tbody><tr><td colspan="4">파티 정보를 불러오는 중...</td></tr></tbody>
+                        </table>
+                    </div>`;
+            } 
+            else if (sectionId === 'notice') {
+                menuTitle.innerText = "📢 공지사항";
+                content.innerHTML = `
+                    <div class="card">
+                        <div class="post-item">
+                            <div class="post-meta">2026-05-10 | 관리자</div>
+                            <div class="post-title">나타 파티 구성 시 주의사항 공지</div>
+                            <div style="font-size:14px; color:#666;">격수 분들은 반드시 스펙 등록 시 '격수' 체크 부탁드립니다.</div>
+                        </div>
+                    </div>`;
+            }
+            else if (sectionId === 'ojt' || sectionId === 'archive') {
+                menuTitle.innerText = sectionId === 'ojt' ? "📜 나타 OJT" : "⭐ 자료실";
+                content.innerHTML = `
+                    <div class="card">
+                        <h3>학습 자료 목록</h3>
+                        <p style="color:#666;">구글 시트의 데이터를 불러와 문서를 표시합니다.</p>
+                        <ul style="line-height:2;">
+                            <li>나타 1페이즈 대응법.pdf</li>
+                            <li>만선야 활용 가이드.docx</li>
+                        </ul>
+                    </div>`;
+            }
